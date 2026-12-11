@@ -1,0 +1,174 @@
+$repoName = "Majorana"
+$repoPath = "C:\Users\Guhstaavo\source\repos\$repoName"
+
+# 1) Criar pasta do projeto
+New-Item -ItemType Directory -Force -Path $repoPath | Out-Null
+Set-Location $repoPath
+
+# 2) Estrutura
+New-Item -ItemType Directory -Force -Path "$repoPath\src" | Out-Null
+New-Item -ItemType Directory -Force -Path "$repoPath\scripts" | Out-Null
+New-Item -ItemType Directory -Force -Path "$repoPath\data" | Out-Null
+New-Item -ItemType Directory -Force -Path "$repoPath\tests" | Out-Null
+
+# 3) README.md
+@'
+# Majorana Non-Abelian Model
+
+Projeto local para modelo não abeliano de Majorana com geração sintética de dados em escala.
+
+## Estrutura
+- src/MajoranaNonAbelianModel.qs
+- scripts/generate_majorana_dataset.py
+- tests/smoke_test.py
+- data/
+
+## Objetivo
+- modelar estados de Majorana
+- simular fases de braid não abelianas
+- gerar massa sintética de dados
+- manter um repositório pronto para pesquisa e evolução
+
+## Geração de dataset
+python .\scripts\generate_majorana_dataset.py
+
+## Validação
+python .\tests\smoke_test.py
+'@ | Set-Content "$repoPath\README.md"
+
+# 4) .gitignore
+@'
+.vs/
+.vscode/
+.idea/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.log
+data/*.csv
+data/*.json
+'@ | Set-Content "$repoPath\.gitignore"
+
+# 5) src/MajoranaNonAbelianModel.qs
+@'
+namespace Majorana.NonAbelian;
+
+open Microsoft.Quantum.Intrinsic;
+open Microsoft.Quantum.Canon;
+
+operation MajoranaPairState() : Result[] {
+    mutable values = new Result[2];
+    set values w/= 0 <- Zero;
+    set values w/= 1 <- Zero;
+    return values;
+}
+
+operation BraidingPhase(index : Int) : Double {
+    let basePhase = 3.141592653589793 / 4.0;
+    let phaseOffset = (IntAsDouble(index % 17) * 0.03125);
+    return basePhase + phaseOffset;
+}
+
+operation FusionChannel(index : Int) : Int {
+    return index % 3;
+}
+
+operation NonAbelianCoupling(pairIndex : Int, braidIndex : Int) : Double {
+    let phase = BraidingPhase(pairIndex + braidIndex);
+    let coupling = 0.5 * Sin(phase) + 0.25 * Cos(phase);
+    return coupling;
+}
+'@ | Set-Content "$repoPath\src\MajoranaNonAbelianModel.qs"
+
+# 6) scripts/generate_majorana_dataset.py
+@'
+import csv
+import math
+from pathlib import Path
+
+ROWS = 1_000_000
+OUTPUT = Path(__file__).resolve().parent.parent / "data" / "majorana_nonabelian_1m.csv"
+
+def braid_phase(index: int) -> float:
+    return round((math.pi / 4.0) + ((index % 17) * 0.03125), 8)
+
+def fusion_channel(index: int) -> int:
+    return index % 3
+
+def entanglement_score(pair_id: int, braid_idx: int) -> float:
+    phase = braid_phase(pair_id + braid_idx)
+    s = 0.5 * math.sin(phase) + 0.25 * math.cos(phase)
+    return round(s * 100.0, 8)
+
+def generate():
+    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+    with OUTPUT.open("w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow([
+            "record_id","pair_id","braid_index","braid_phase","fusion_channel","entanglement_score"
+        ])
+        for i in range(1, ROWS + 1):
+            pair_id = (i * 37) % 1024
+            braid_idx = i % 97
+            writer.writerow([
+                i,
+                pair_id,
+                braid_idx,
+                braid_phase(i),
+                fusion_channel(i),
+                entanglement_score(pair_id, braid_idx)
+            ])
+    print(f"Gerado: {OUTPUT}")
+    print(f"Linhas: {ROWS}")
+
+if __name__ == "__main__":
+    generate()
+'@ | Set-Content "$repoPath\scripts\generate_majorana_dataset.py"
+
+# 7) tests/smoke_test.py
+@'
+import csv
+from pathlib import Path
+
+DATA = Path(__file__).resolve().parent.parent / "data" / "majorana_nonabelian_1m.csv"
+
+def smoke_test():
+    assert DATA.exists(), f"Arquivo não encontrado: {DATA}"
+    with DATA.open("r", encoding="utf-8", newline="") as f:
+        reader = csv.reader(f)
+        next(reader, None)
+        rows = 0
+        for _ in reader:
+            rows += 1
+    assert rows == 1_000_000, f"Linhas esperadas: 1_000_000; encontradas: {rows}"
+    print("Smoke test OK")
+    print(f"Linhas validadas: {rows}")
+
+if __name__ == "__main__":
+    smoke_test()
+'@ | Set-Content "$repoPath\tests\smoke_test.py"
+
+# 8) .gitkeep
+@'
+placeholder
+'@ | Set-Content "$repoPath\data\.gitkeep"
+
+# 9) Gerar o CSV de 1.000.000 linhas
+python "$repoPath\scripts\generate_majorana_dataset.py"
+
+# 10) Validar o CSV
+python "$repoPath\tests\smoke_test.py"
+
+# 11) Git init e commit
+git init
+git branch -M main
+git add .
+git commit -m "Initial scaffold for Majorana non-Abelian model with 1M dataset"
+
+# 12) Autenticar no GitHub com GH CLI
+gh auth login
+
+# 13) Adicionar remoto e push
+git remote add origin https://github.com/alexandrepedrosaai/Majorana.git
+git push -u origin main
