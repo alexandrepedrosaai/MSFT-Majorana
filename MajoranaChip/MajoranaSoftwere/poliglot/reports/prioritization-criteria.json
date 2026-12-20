@@ -1,0 +1,1 @@
+{"criteria":[{"id":"safety","weight":30},{"id":"reproducibility","weight":25},{"id":"portability","weight":20},{"id":"toolchain-maturity","weight":15},{"id":"performance","weight":10}],"weightTotal":100}

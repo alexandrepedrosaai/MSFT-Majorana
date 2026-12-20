@@ -1,0 +1,1 @@
+{"$schema":"https://json-schema.org/draft/2020-12/schema","properties":{"adapter":{"type":"string"},"level":{"enum":["L0","L1","L2","L3"]}},"required":["adapter","level"],"type":"object"}
