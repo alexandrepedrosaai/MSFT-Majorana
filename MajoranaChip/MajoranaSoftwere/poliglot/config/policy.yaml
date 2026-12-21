@@ -1,0 +1,4 @@
+version: 1
+require_unique_pair: true
+require_unique_file_hash: true
+allow_unverified_toolchains: false
