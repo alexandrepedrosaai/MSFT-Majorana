@@ -1,4 +1,3 @@
-MAJORANA PHYSICS & TOPOLOGICAL SUPERCONDUCTIVITY (Q# — 500 LINES)
 namespace QuantumRelativity.File2_MajoranaTopological {
 
     open Microsoft.Quantum.Intrinsic;
